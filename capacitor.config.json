@@ -1,0 +1,26 @@
+{
+  "appId": "com.junaidsolangi.solace",
+  "appName": "Solace",
+  "webDir": "www",
+  "backgroundColor": "#BFE6F7",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false
+  },
+  "plugins": {
+    "Keyboard": {
+      "resize": "none"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat",
+      "iconColor": "#2F5D3A"
+    },
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "LIGHT"
+    }
+  }
+}

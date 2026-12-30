@@ -1,0 +1,10 @@
+node_modules/
+www/
+web/out/
+site/dist/
+build/
+*.jks
+*.p8
+.env
+__pycache__/
+ios/App/CapApp-SPM/symlinks/

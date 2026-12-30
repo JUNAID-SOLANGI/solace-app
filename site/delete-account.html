@@ -1,0 +1,12 @@
+<h1>Delete your Solace account</h1>
+<p>This permanently deletes your Friends account and everything stored with it on our server: profile, focus totals, badges, friendships, challenges and cheers. Your journal is only on your phone; remove it in the app (Settings → Delete all my data) or by uninstalling.</p>
+<form id="f"><input id="u" placeholder="Username" autocomplete="username" required><input id="p" type="password" placeholder="Password" autocomplete="current-password" required><button>Delete my account</button></form>
+<p id="m" role="status"></p><p>Forgot your password or need help? Write to {{email}} with your username.</p>
+<script>
+const U='{{url}}',K='{{key}}';
+const call=async(path,body,at)=>{const r=await fetch(U+path,{method:'POST',headers:{apikey:K,'Content-Type':'application/json',...(at?{Authorization:'Bearer '+at}:{})},body:JSON.stringify(body)});const t=await r.text();if(!r.ok)throw new Error();return t?JSON.parse(t):null};
+f.onsubmit=async e=>{e.preventDefault();if(!confirm('Delete this account for good?'))return;m.textContent='Working…';
+ try{const s=await call('/auth/v1/signup',{data:{}});const r=await call('/rest/v1/rpc/login_with_password',{p_username:u.value.trim(),p_password:p.value},s.access_token);
+  if(r&&r.error){m.textContent='Wrong username or password.';return}
+  await call('/rest/v1/rpc/delete_account',{},s.access_token);f.remove();m.textContent='Your account has been deleted.'}catch(x){m.textContent='Something went wrong. Please try again later or email us.'}};
+</script>
