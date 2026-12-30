@@ -210,11 +210,12 @@ function renderJournal(){const list=$('list');list.textContent='';
       const h=el('div','day');h.append(el('span','',name),el('span','',dur(mins(all.filter(x=>dayKey(x.end)===k)))));list.append(h)}
     const card=el('article','entry card');card.style.animationDelay=Math.min(i,8)*45+'ms';
     const top=el('div','top'),meta=el('div','meta');
-    meta.append(el('b','',dur(Math.max(1,Math.round(s.seconds/60)))),el('small','',clock(s.end)+(s.intent?' · '+s.intent:'')));
+    const long=(s.intent||'').length>22; // a long topic gets its own full-width line under the header
+    meta.append(el('b','',dur(Math.max(1,Math.round(s.seconds/60)))),el('small','',clock(s.end)+(s.intent&&!long?' · '+s.intent:'')));
     top.append(el('div','badge',MOODS[s.mood][0]),meta,
       iconBtn('Edit entry','M4 20h4L19 9l-4-4L4 16zM13 7l4 4',()=>openSheet(s,true)),
       iconBtn('Delete entry','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',()=>remove(s,card)));
-    card.append(top);if(s.note)card.append(el('div','note',s.note));list.append(card)})}
+    card.append(top);if(long)card.append(el('div','topic',s.intent));if(s.note)card.append(el('div','note',s.note));list.append(card)})}
 function remove(s,card){if(card.classList.contains('gone'))return;card.classList.add('gone');
   db.sessions=db.sessions.filter(x=>x.id!==s.id);persist();setTimeout(renderAll,300);
   toast('Entry deleted','Undo',()=>{db.sessions.push(s);persist();renderAll()})}

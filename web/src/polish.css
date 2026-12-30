@@ -96,3 +96,13 @@
 #sugg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0}#sugg::-webkit-scrollbar{display:none}#sugg .chip{margin:0;flex:0 0 auto}
 #sugg{flex-wrap:wrap!important;justify-content:center;overflow:visible!important}#sugg[hidden],#sugg .chip[hidden]{display:none!important}
 #nmov #oth{margin:-6px 0 16px}#nmov [hidden]{display:none}
+
+/* long topic names wrap onto new lines instead of being cut off or running outside their card */
+body{overflow-wrap:break-word}
+.meta{min-width:0;flex:1}
+.meta small{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.entry .note,#msgs p,#sheetSub,.wk-t b,.fd .chips span,.fwall span,.fr .btn2{overflow-wrap:anywhere;min-width:0}
+#chat #msgs .chip{white-space:normal;overflow-wrap:anywhere;max-width:100%;height:auto;text-align:left}
+#phase{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.fd .chips span,.fwall span{white-space:normal;max-width:100%}
+.entry .topic{margin-top:9px;font-weight:800;font-size:14px;line-height:1.35;overflow-wrap:anywhere}

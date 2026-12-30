@@ -15,18 +15,20 @@ fold.onclick=()=>{db.wallShut=!db.wallShut;persist();setFold();sig='';draw();win
 function data(){const n=new Date(),from=range==='all'?0:range==='year'?+new Date(n.getFullYear(),0,1):+new Date(n.getFullYear(),n.getMonth(),1),m=new Map;
  db.sessions.forEach(s=>{const t=(s.intent||'').trim().replace(/\s+/g,' ');if(!t||s.end<from)return;const k=t.toLowerCase(),x=m.get(k)||{name:t,time:0,n:0,d:new Set};x.name=t;x.time+=s.seconds;x.n++;x.d.add(new Date(s.end).toDateString());m.set(k,x)});
  return [...m.values()].map(x=>({name:x.name,time:x.time,n:x.n,days:x.d.size})).sort((a,b)=>b[metric]-a[metric]||b.time-a.time).slice(0,40)}
-const ctx=document.createElement('canvas').getContext('2d'),font=()=>getComputedStyle(document.body).fontFamily;
+const twoLines=n=>{if(n.length<=18)return[n];const mid=n.length/2,cuts=[...n.matchAll(/[ _\-.\/]/g)].map(m=>m.index+1),at=cuts.length?cuts.reduce((a,b)=>Math.abs(b-mid)<Math.abs(a-mid)?b:a):Math.ceil(mid);
+  return[n.slice(0,at),n.slice(at)].map(l=>{l=l.trim();return l.length>30?l.slice(0,29)+'…':l}).filter(Boolean)};
+ const ctx=document.createElement('canvas').getContext('2d'),font=()=>getComputedStyle(document.body).fontFamily;
 function draw(){const W=box.clientWidth;if(!W)return;const L=data(),key=metric+range+W+JSON.stringify(L);if(key===sig)return;sig=key;box.textContent='';
  if(!L.length){box.style.height='120px';mk('div','wempty',box,'Name your focus sessions and your wall will grow here.');info.textContent='';return}
  const max=L[0][metric],min=L[L.length-1][metric],placed=[],H0=Math.min(310,150+L.length*7),f=font();
  const free=(x,y,w,h)=>x>=0&&x+w<=W&&y>=0&&y+h<=H0&&!placed.some(p=>x<p.x+p.w&&x+w>p.x&&y<p.y+p.h&&y+h>p.y);
- L.forEach((t,i)=>{const label=t.name.length>24?t.name.slice(0,23)+'…':t.name,k=max===min?(L.length<4?.8:.45):Math.sqrt((t[metric]-min)/(max-min));
+ L.forEach((t,i)=>{const lines=twoLines(t.name),label=lines.join('\n'),k=max===min?(L.length<4?.8:.45):Math.sqrt((t[metric]-min)/(max-min));
   let size=Math.round(13+k*(L.length<6?27:31)),spot=null,w,h;
-  while(!spot&&size>=11){ctx.font=`800 ${size}px ${f}`;w=Math.ceil(ctx.measureText(label).width)+10;h=Math.ceil(size*1.22);
+  while(!spot&&size>=11){ctx.font=`800 ${size}px ${f}`;w=Math.ceil(Math.max(...lines.map(l=>ctx.measureText(l).width)))+10;h=Math.ceil(size*1.15*lines.length)+3;
    if(w<=W)for(let a=0;a<900;a+=.35){const r=2.6*a/(Math.PI),x=W/2+Math.cos(a)*r*1.35-w/2,y=H0/2+Math.sin(a)*r*.8-h/2;if(free(x,y,w,h)){spot={x,y,w,h};break}}
    if(!spot)size-=3}
   if(!spot)return;placed.push(spot);const e=mk('button','word',box,label);
-  e.style.cssText=`font-size:${size}px;color:${COL[i%COL.length]};left:${spot.x}px;top:${spot.y}px;width:${spot.w}px;height:${spot.h}px;animation-delay:${Math.min(i,24)*35}ms`;
+  e.style.cssText=`white-space:pre;line-height:1.15;font-size:${size}px;color:${COL[i%COL.length]};left:${spot.x}px;top:${spot.y}px;width:${spot.w}px;height:${spot.h}px;animation-delay:${Math.min(i,24)*35}ms`;
   e.onclick=()=>{box.querySelectorAll('.word').forEach(x=>x.classList.toggle('dim',x!==e));info.textContent=`${t.name} · ${hm(t.time)} · ${t.n} session${t.n===1?'':'s'} · ${t.days} day${t.days===1?'':'s'}`;window.hap&&hap('select')};
   e.dataset.row='1'});
  // trim the empty space above and below
