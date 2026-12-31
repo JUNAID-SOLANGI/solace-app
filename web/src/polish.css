@@ -101,8 +101,9 @@
 body{overflow-wrap:break-word}
 .meta{min-width:0;flex:1}
 .meta small{white-space:normal;overflow:visible;overflow-wrap:anywhere}
-.entry .note,#msgs p,#sheetSub,.wk-t b,.fd .chips span,.fwall span,.fr .btn2{overflow-wrap:anywhere;min-width:0}
+.entry .note,#msgs p,#sheetSub,.wk-t b,.fwall span,.fr .btn2{overflow-wrap:anywhere;min-width:0}
 #chat #msgs .chip{white-space:normal;overflow-wrap:anywhere;max-width:100%;height:auto;text-align:left}
 #phase{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.fd .chips span,.fwall span{white-space:normal;max-width:100%}
+.fwall span{white-space:normal;max-width:100%}
+
 .entry .topic{margin-top:9px;font-weight:800;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
