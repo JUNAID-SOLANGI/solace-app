@@ -25,6 +25,13 @@ android {
     // signing values come from the build machine, never from the project files
     def keystore = System.getenv('SOLACE_KEYSTORE')
     signingConfigs {
+        // the same test key on every build, so a new test APK installs over the last one (never used for the store)
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
         if (keystore) {
             release {
                 storeFile file(keystore)
