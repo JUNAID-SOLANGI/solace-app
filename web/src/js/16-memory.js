@@ -24,6 +24,7 @@ function context(q){
  if(all.length)out.push('SUMMARY by period (period | sessions | time | top topics | moods):\n'+periods(all).join('\n'),
   'SUMMARY by topic (topic | sessions | time | days | first to last):\n'+topics(all).slice(0,25).map(t=>`${t.name} | ${t.n} | ${hm(t.sec)} | ${t.days.size} | ${day(t.first)} to ${day(t.last)}`).join('\n'));
  if(db.memory&&db.memory.text)out.push('WHAT YOU REMEMBER from older notes:\n'+db.memory.text);
+ const told=window.__prefsText&&__prefsText();if(told)out.push(told);
  const fresh=old.filter(s=>!s.mz&&(s.note||'').trim()).slice(-20);
  if(fresh.length)out.push('Older notes not yet in your memory (date|minutes|task|note|mood|with):\n'+fresh.map(s=>line(s,140)).join('\n'));
  const hit=recall(q,old);if(hit.length)out.push('Older entries that may relate to this message:\n'+hit.map(s=>line(s,240)).join('\n'));

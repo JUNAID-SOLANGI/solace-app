@@ -109,7 +109,7 @@ const clock=m=>new Date(2000,0,1,0,m).toLocaleTimeString([],{hour:'numeric',minu
 const lines=[n=>`Hey! You haven't done ${n} today. Want to give it 25 minutes?`,n=>`Psst… ${n} is waiting for you. A short session counts too.`,n=>`No ${n} session yet today. Shall we grow one apple for it?`];
 let sent='';function plan(){const list=[],now=Date.now();if(!db.quiet)habits().forEach((h,j)=>{for(let k=0;k<7;k++){if(!k&&h.done)continue;const d=new Date();d.setDate(d.getDate()+k);d.setHours(0,h.at+j*5,0,0);if(+d>now)list.push({at:d/1000,body:lines[(k+j)%3](h.name)})}});
  if(!db.quiet)extras(list,now);list.sort((a,b)=>a.at-b.at);const own=(db.reminders||[]).filter(r=>r.at>now).map(r=>({at:r.at/1000,body:'⏰ '+r.text}));list.splice(Math.max(0,30-own.length));list.push(...own);list.sort((a,b)=>a.at-b.at);const sig=JSON.stringify(list);if(sig!==sent){sent=sig;nat({op:'nudges',list}).catch(()=>{})}}
-function speak(){if(db.quiet||busy||db.timer||db.nudged===day(Date.now()))return;const d=new Date(),mins=d.getHours()*60+d.getMinutes(),all=habits();
+function speak(){if(db.quiet||busy||db.timer||window.__busyNow&&__busyNow()||db.nudged===day(Date.now()))return;const d=new Date(),mins=d.getHours()*60+d.getMinutes(),all=habits();
  const h=all.find(h=>!h.done&&(mins>=h.at||mins>=1080));let text,name='';
  if(h){name=h.name;text=lines[Math.random()*3|0](h.name)+` You usually start around ${clock(h.at)}.`}
  else if(!all.length&&mins>=1080&&db.sessions.length&&!db.sessions.some(s=>day(s.end)===day(Date.now())))text="Hey, no session yet today. Even 15 minutes keeps your tree growing.";else return;

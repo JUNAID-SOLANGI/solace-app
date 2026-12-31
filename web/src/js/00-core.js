@@ -326,7 +326,7 @@ function renderHead(){const h=new Date().getHours();
 function renderAll(){renderHead();renderJournal();renderWins();renderGoals();renderShop();renderWorld()}
 
 /* ---------- backup (old Orbit backups still work) ---------- */
-$('export').onclick=async()=>{const name='orbit-backup.json',data=JSON.stringify({v:2,sessions:db.sessions,owned:db.owned,companion:db.companion,extra:db.extra||0,claimed:db.claimed,goal:db.goal,brain:db.brain,ach:db.ach,chat:db.chat,memory:db.memory,userName:db.userName,userAge:db.userAge,userRole:db.userRole,profileAsked:db.profileAsked,weekStart:db.weekStart});
+$('export').onclick=async()=>{const name='orbit-backup.json',data=JSON.stringify({v:2,sessions:db.sessions,owned:db.owned,companion:db.companion,extra:db.extra||0,claimed:db.claimed,goal:db.goal,brain:db.brain,ach:db.ach,chat:db.chat,memory:db.memory,prefs:db.prefs,userName:db.userName,userAge:db.userAge,userRole:db.userRole,profileAsked:db.profileAsked,weekStart:db.weekStart});
   try{const f=new File([data],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
   const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;a.click()};
 $('import').onclick=()=>$('file').click();
@@ -339,6 +339,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
       db.extra=Math.max(db.extra||0,+raw.extra||0);Object.assign(db.claimed,raw.claimed||{});if(raw.goal>=10)db.goal=raw.goal;
       db.ach=Object.assign({},raw.ach||{},db.ach||{});if(Array.isArray(raw.brain)){const have_=new Set((db.brain||[]).map(t=>t.id));db.brain=[...(db.brain||[]),...raw.brain.filter(t=>t&&t.t&&!have_.has(t.id))]}
       if(!(db.chat||[]).length&&Array.isArray(raw.chat))db.chat=raw.chat.filter(m=>m&&typeof m.content==='string').map(m=>({role:m.role==='user'?'user':'assistant',content:m.content,hidden:!!m.hidden}));
+      if(!db.prefs&&raw.prefs&&typeof raw.prefs==='object'){const a=v=>Array.isArray(v)?v.filter(x=>typeof x==='string').slice(0,50):[],k=v=>a(v).filter(x=>['morning','afternoon','evening'].includes(x));db.prefs={busy:k(raw.prefs.busy),free:k(raw.prefs.free),rejected:a(raw.prefs.rejected),gapsOff:!!raw.prefs.gapsOff}}
       if(!db.memory&&raw.memory&&typeof raw.memory.text==='string')db.memory=raw.memory;if(!db.userName&&raw.userName)db.userName=String(raw.userName).slice(0,30);if(!db.userAge&&+raw.userAge>=5&&+raw.userAge<=99)db.userAge=+raw.userAge;if(!db.userRole&&raw.userRole)db.userRole=String(raw.userRole).slice(0,40);if([0,1,6].includes(raw.weekStart))db.weekStart=raw.weekStart}
     persist();drawPet();renderAll();toast('Restored '+good.length+' entries')}catch(err){toast("That file isn't a backup")}
   e.target.value=''};

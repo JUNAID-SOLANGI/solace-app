@@ -19,5 +19,5 @@ function draw(){const L=get(),left=L.filter(t=>!t.done).length;meta.textContent=
   const x=el('button','',r,'rm');x.innerHTML=svg('<path d="M6 6l12 12M18 6L6 18"/>');x.setAttribute('aria-label','Delete');x.onclick=()=>{db.brain=db.brain.filter(y=>y!==t);persist();draw()}})}
 const addTask=()=>{const v=inp.value.trim();if(!v)return;(db.brain=db.brain||[]).push({id:Date.now()+Math.random(),t:v,done:false,day:today()});inp.value='';persist();draw();window.hap&&hap('light')};
 ab.onclick=addTask;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addTask();}};
-draw();document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+window.__todoDraw=draw;draw();document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
 })();

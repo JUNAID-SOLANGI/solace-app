@@ -32,6 +32,8 @@ if(tools){
  let g=group('Sprout');
  row(g,'bell','#f2993a','Reminders','Gentle nudges about your habits','sw',/Reminders/);
  row(g,'spark','#9b6bd6','Insights','Links between today and past sessions','sw',/Insights/);
+ row(g,'spark','#e0a92e','Suggestions','Task ideas and free-time questions','sw',/Suggestions/);
+ row(g,'user','#2f8f83','Clear my answers','Busy times and rejected ideas','go',/^$/,()=>window.__resetAnswers&&__resetAnswers());
  row(g,'brain','#4aa3df','Forget what Sprout remembers','Your journal stays as it is','go',/^$/,()=>{if(confirm('Clear Sprout\'s long-term memory? Your journal is not deleted.')){__memory.forget();toast('Memory cleared')}});
  const c=orig(/Clear chat/);if(c)row(g,'trash','#e8443a','Clear chat','Remove this conversation','go',/Clear chat/,()=>{if(confirm('Clear the whole chat?'))c.click()});
  g=group('Sound and touch');
