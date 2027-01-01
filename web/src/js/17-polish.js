@@ -41,6 +41,7 @@ if(tools){
  row(g,'phone','#3b8fd6','Haptics','Vibration feedback','sw',/Haptics/);
  g=group('General');
  row(g,'cal','#a0612f','Week starts on','','val',/Week starts/);
+ row(g,'spark','#f2993a','Replay tutorial','The short tour and tab tips','go',/^$/,()=>window.__tour&&__tour.replay());
  row(g,'user','#5f8f4e','About you','Name, age, occupation','val',/About you/);
  document.querySelector('.gear')?.addEventListener('click',()=>rows.forEach(f=>f()));
 }
