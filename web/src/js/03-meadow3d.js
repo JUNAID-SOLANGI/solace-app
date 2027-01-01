@@ -88,12 +88,28 @@ function openAdd(){open_('Add past sessions');const inp=(type,ph)=>{const i=el2(
 ['wins','journal'].forEach(v=>{const b=el2('button','＋ Add past sessions',null,'chip addp');b.onclick=openAdd;$(v).querySelector('h1').after(b)});
 function paint(c,kind,s,t,y,p=16){const r=c.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)return;
  const q=Math.min(devicePixelRatio,2),w=Math.round(r.width*q),h=Math.round(r.height*q);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
- if(gc.width<w)gc.width=w;if(gc.height<h)gc.height=h;api.draw(kind,s,w,h,t,y,p);c.getContext('2d').drawImage(gc,0,gc.height-h,w,h,0,0,w,h)}
+ if(gc.width<w)gc.width=w;if(gc.height<h)gc.height=h;globalThis.__seeThrough=kind==='meadow'&&!!window.__clearSky;api.draw(kind,s,w,h,t,y,p);globalThis.__seeThrough=false;const x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(gc,0,gc.height-h,w,h,0,0,w,h)}
+// the shop: flat cards, and one 3D preview of whichever one was tapped
+let pv=null,pvc,pvName,pvBtn;const spin={y:20,drag:null};
+if(GL){const shop=$('shop'),first=shop.querySelector('#pets').previousElementSibling,card=el2('div','',null,'card');card.id='pv';
+ document.head.insertAdjacentHTML('beforeend','<style>#pv{padding:10px;margin:12px 0}#pv .stage{position:relative;height:210px;border-radius:18px;overflow:hidden;background:linear-gradient(#bfe6f7,#e9f6e0)}#pv .stage:after{content:"";position:absolute;left:30%;right:30%;bottom:14%;height:14px;border-radius:50%;background:radial-gradient(closest-side,#3c5a3c30,#0000);pointer-events:none}#pv canvas{position:relative;z-index:1;touch-action:pan-y}#pv small{position:absolute;z-index:2;left:10px;bottom:10px;background:#fffd;border-radius:12px;padding:5px 11px;font-size:12px;font-weight:800;color:#55664c}#pv .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px 2px}#pv .bar b{font-size:17px;text-align:left}#pv .bar button{width:auto;margin:0;flex:none;padding:10px 18px}</style>');
+ const stage=el2('div','',card,'stage');pvc=el2('canvas','',stage,'c3');el2('small','3D preview · drag to turn',stage);
+ const bar=el2('div','',card,'bar');pvName=el2('b','',bar);pvBtn=el2('button','',bar,'mini');first.before(card);
+ pv={id:db.companion||'bunny'};
+ pvc.onpointerdown=e=>{spin.drag=e.clientX;pvc.setPointerCapture(e.pointerId)};
+ pvc.onpointermove=e=>{if(spin.drag==null)return;spin.y-=(e.clientX-spin.drag)*.6;spin.drag=e.clientX};
+ pvc.onpointerup=pvc.onpointercancel=()=>spin.drag=null;
+ // capture phase: remember which card was tapped before its button redraws the grid
+ shop.addEventListener('click',e=>{const it=e.target.closest('.item');if(!it)return;pv.id=it.dataset.id;spin.y=20;syncPreview();
+  if(!e.target.closest('button'))card.scrollIntoView({behavior:'smooth',block:'nearest'})},true);
+ pvBtn.onclick=()=>{const b=document.querySelector('#shop .item[data-id="'+pv.id+'"] button');b&&b.click();syncPreview()}}
+function syncPreview(){const it=document.querySelector('#shop .item[data-id="'+pv.id+'"]');if(!it){pv.id='bunny';return}
+ const b=it.querySelector('button'),n=it.querySelector('.iname').textContent;
+ if(pvName.textContent!==n)pvName.textContent=n;if(pvBtn.innerHTML!==b.innerHTML)pvBtn.innerHTML=b.innerHTML;if(pvBtn.className!==b.className)pvBtn.className=b.className}
 let last=0;function loop(now){requestAnimationFrame(loop);if(document.hidden||now-last<33||document.querySelector('#splash:not(.off)'))return;last=now;const t=now/1000,v=document.querySelector('.view.on');if(!v)return;
  const all=db.sessions;if(seen===null)seen=all.length;if(all.length>seen)born=t;seen=all.length;
  if(v.id==='focus'){const r=!!db.timer;paint(hero,'meadow',{progress:r?progress():.3,running:r,paused:!!(r&&db.timer.paused),count:all.length,streak:stats().cur,pet:db.companion,owned:db.owned,sessions:all.filter(s=>s.end>=monday(Date.now()))},t,yaw.meadow,pitch.meadow)}
  if(v.id==='wins'){$('winsSub').textContent='This week grows on the tree. Tap a basket to look back.';
   const now=monday(Date.now());paint(main,'tree',{sessions:all.filter(s=>s.end>=now),weeks:baskets()},t,yaw.tree,pitch.tree)}
- if(v.id==='shop')v.querySelectorAll('.item').forEach(it=>{const id=it.dataset.id;let c=it.querySelector('.c3');
-  if(!c){const old=it.querySelector('svg');c=document.createElement('canvas');c.className='c3';old?old.replaceWith(c):it.prepend(c)}paint(c,'shop',{id},t,t*30%360)})}
+ if(v.id==='shop'&&pv){syncPreview();paint(pvc,'shop',{id:pv.id},t,spin.drag==null?spin.y=(spin.y+.6)%360:spin.y)}}
 GL&&requestAnimationFrame(loop)})();

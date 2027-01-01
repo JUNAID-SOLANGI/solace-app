@@ -3791,7 +3791,8 @@ if (typeof Math.clz32 === 'undefined') {
     return true;
   };
   protoOf(Toy3DShader).beginFrame_cfci30_k$ = function (clearR, clearG, clearB, lightX, lightY, lightZ, skyR, skyG, skyB, groundR, groundG, groundB) {
-    GLES20_getInstance().glClearColor_a82sfp_k$(clearR, clearG, clearB, 1.0);
+    if (globalThis.__seeThrough) GLES20_getInstance().glClearColor_a82sfp_k$(0, 0, 0, 0);
+    else GLES20_getInstance().glClearColor_a82sfp_k$(clearR, clearG, clearB, 1.0);
     GLES20_getInstance().glClear_8kshy8_k$(16640);
     GLES20_getInstance().glEnable_q3vl8g_k$(2929);
     GLES20_getInstance().glEnable_q3vl8g_k$(2884);
@@ -7071,7 +7072,6 @@ if (typeof Math.clz32 === 'undefined') {
     var eye = Mat4_instance.orbitEye_jkodl3_k$(yawDeg, pitchDeg, dist / zoom, 0.0, focusY, 0.0);
     Mat4_instance.lookAt$default_bcm2f1_k$(this.view_1, eye[0], eye[1], eye[2], 0.0, focusY, 0.0);
     Mat4_instance.multiply_elucws_k$(shader.viewProjMatrix_1, this.proj_1, this.view_1);
-    Solace3DParts_getInstance().drawFloatingIsland_sq1flq_k$(shader, 0.62, 0.08, timeSec, false);
     var t_1 = this.target_1;
     if (t_1 instanceof Companion_11) {
       Solace3DParts_getInstance().drawCompanion3D$default_k5t15w_k$(shader, t_1.type_1, 0.0, 0.06, 0.0, 1.28, 0.0, false, 0.0, timeSec);
@@ -7674,9 +7674,6 @@ if (typeof Math.clz32 === 'undefined') {
     var e = Mat4_instance.orbitEye_jkodl3_k$(yaw, 18.0, big ? 6.2 : 2.3, 0.0, fy, 0.0);
     Mat4_instance.lookAt$default_bcm2f1_k$(v, e[0], e[1], e[2], 0.0, fy, 0.0);
     Mat4_instance.multiply_elucws_k$(sh.viewProjMatrix_1, p, v);
-    if (!(id === 'islet') && !(id === 'rainbow')) {
-      Solace3DParts_getInstance().drawFloatingIsland_sq1flq_k$(sh, 0.62, 0.08, t, false);
-    }
     drawExtra(sh, id, 0.0, id === 'islet' ? 0.1 : 0.08, 0.0, id === 'gazebo' || id === 'fountain' ? 1.2 : 1.0, t);
   }
   var properties_initialized_extras_kt_160s6d;
