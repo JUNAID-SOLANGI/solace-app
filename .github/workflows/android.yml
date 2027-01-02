@@ -18,7 +18,7 @@ jobs:
           python3 scripts/web.py
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with: { name: Solace-test-apk, path: android/app/build/outputs/apk/debug/*.apk }
       - name: Signed bundle for Google Play
         if: env.KEYSTORE_BASE64 != ''
@@ -29,6 +29,6 @@ jobs:
           python3 scripts/web.py --release
           npx cap sync android
           cd android && SOLACE_KEYSTORE="$RUNNER_TEMP/upload.jks" ./gradlew --no-daemon bundleRelease
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: env.KEYSTORE_BASE64 != ''
         with: { name: Solace-play-bundle, path: android/app/build/outputs/bundle/release/*.aab }

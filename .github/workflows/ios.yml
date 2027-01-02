@@ -20,7 +20,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build
           mkdir Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           zip -qr Solace-unsigned.ipa Payload
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: env.TEAM_ID == ''
         with: { name: Solace-unsigned-ipa, path: Solace-unsigned.ipa }
       - name: Signed upload to App Store Connect
